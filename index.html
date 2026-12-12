@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Everything comes from this site's own folder. connect-src 'self' means the page cannot send data to any
+     other server: no analytics, no fonts or scripts from CDNs, no telemetry. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="PopCorn: a toddler key-mashing game that runs entirely in your browser.">
+<title>PopCorn</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/home.js"></script>
+</head>
+<body>
+<main id="home">
+  <header>
+    <h1>PopCorn</h1>
+    <p class="tag">Every letter or number key pops food onto the floor, with a big colourful letter and its name said out loud.
+      A little animal walks to where your child is looking and eats it.</p>
+  </header>
+
+  <p id="needs-server" class="warn">This page needs to be opened from a web server (for example GitHub Pages, or
+    <code>python3 -m http.server</code> in this folder), not as a file. If this message stays, JavaScript modules could not load.</p>
+
+  <section class="animals" aria-label="Choose an animal">
+    <button class="card" data-animal="mouse" aria-pressed="true">
+      <canvas width="480" height="270" aria-hidden="true"></canvas>
+      <span class="name">Mouse</span><span class="what">kitchen floor, popcorn</span>
+    </button>
+    <button class="card" data-animal="pigeon" aria-pressed="false">
+      <canvas width="480" height="270" aria-hidden="true"></canvas>
+      <span class="name">Pigeon</span><span class="what">park, bread crumbs</span>
+    </button>
+    <button class="card" data-animal="elephant" aria-pressed="false">
+      <canvas width="480" height="270" aria-hidden="true"></canvas>
+      <span class="name">Elephant</span><span class="what">banana plantation</span>
+    </button>
+  </section>
+
+  <section class="actions">
+    <button id="play" class="primary" disabled>Play</button>
+    <button id="open-options" class="secondary">Options</button>
+  </section>
+  <p id="summary" class="summary"></p>
+  <p id="status" class="status" role="status"></p>
+
+  <section class="info">
+    <div>
+      <h2>How to quit</h2>
+      <p id="quit-help">Press <kbd>Alt</kbd>+<kbd>Esc</kbd>. To recalibrate the eye tracking, type <kbd>c</kbd> <kbd>a</kbd> <kbd>l</kbd> <kbd>i</kbd>.</p>
+      <p class="small">The browser keeps a few keys for itself: holding <kbd>Esc</kbd> leaves full screen (the game takes it back at the next key press),
+        and <kbd>Ctrl</kbd>+<kbd>W</kbd> / closing the tab asks before leaving. Chrome and Edge block the most keys (Keyboard Lock); in other browsers a child can leave the game more easily.</p>
+    </div>
+    <div>
+      <h2>Privacy</h2>
+      <p>Everything runs on this computer. The camera picture is processed in this tab and never stored or sent anywhere.
+        There is no tracking, no analytics, no cookies and nothing is loaded from other websites. Settings and the last
+        eye-tracking calibration are saved in this browser only.</p>
+    </div>
+  </section>
+  <footer>
+    <span>Face tracking: MediaPipe (Apache 2.0), letters: DejaVu Sans Bold, voice: CMU Flite. See the <a href="README.md">README</a> for details and licenses.</span>
+  </footer>
+</main>
+
+<div id="stage" hidden>
+  <canvas id="game" width="1920" height="1080"></canvas>
+  <p id="loading" class="loading" hidden>Loading…</p>
+</div>
+
+<dialog id="options">
+  <form method="dialog" id="options-form" novalidate>
+    <h2>Options</h2>
+
+    <fieldset>
+      <legend>Where the animal walks</legend>
+      <label><input type="radio" name="gaze" value="camera" checked> Where the child looks (camera eye tracking)</label>
+      <label><input type="radio" name="gaze" value="mouse"> Follow the mouse pointer <span class="flag">--sim-gaze</span></label>
+      <label><input type="radio" name="gaze" value="none"> On its own, no camera <span class="flag">--no-camera</span></label>
+    </fieldset>
+
+    <fieldset id="camera-set">
+      <legend>Camera</legend>
+      <div class="row">
+        <label for="camera">Camera <span class="flag">--camera</span></label>
+        <select id="camera"><option value="">Default camera</option></select>
+        <button type="button" id="find-cameras" class="link">Show camera names</button>
+      </div>
+      <div class="row">
+        <label for="calib-points">Calibration targets <span class="flag">--calib-points</span></label>
+        <select id="calib-points">
+          <option value="5">5 (centre + corners, about 11 s)</option>
+          <option value="9">9 (adds edge midpoints, about 20 s)</option>
+        </select>
+      </div>
+      <label><input type="checkbox" id="skip-calibration"> Skip calibration (use the last saved one) <span class="flag">--skip-calibration</span></label>
+      <div class="row">
+        <label>Screen size in cm <span class="flag">--screen-size</span></label>
+        <input type="number" id="screen-w" min="10" max="300" step="0.1" placeholder="34.4" aria-label="Screen width in cm">
+        <span>×</span>
+        <input type="number" id="screen-h" min="5" max="200" step="0.1" placeholder="19.4" aria-label="Screen height in cm">
+      </div>
+      <p class="hint">The visible picture size, measured across. Used to judge the child's distance. Leave empty for a typical 15.6" laptop.</p>
+      <button type="button" id="clear-calibration" class="link">Forget the saved calibration</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Quitting</legend>
+      <div class="row">
+        <label for="quit-word">Secret quit word <span class="flag">--quit-word</span></label>
+        <input type="password" id="quit-word" autocomplete="off" spellcheck="false" maxlength="16" placeholder="none: Alt+Esc quits">
+        <button type="button" id="show-word" class="link">Show</button>
+      </div>
+      <p class="hint" id="quit-word-msg">Letters a–z, 3–16 long (4 or more is safer). Typing it is then the only way out; Alt+Esc no longer works.</p>
+      <label><input type="checkbox" id="windowed"> Windowed: no full screen, <kbd>Esc</kbd> quits (development) <span class="flag">--windowed</span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Sound</legend>
+      <label><input type="checkbox" id="voice" checked> Say the letter and number names</label>
+      <div class="row">
+        <label for="voice-name">Voice</label>
+        <select id="voice-name"><option value="">Built-in voice (same as the desktop game)</option></select>
+      </div>
+      <p class="hint" id="voice-msg">The built-in voice comes with the game and works in every browser.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>For grown-ups</legend>
+      <label><input type="checkbox" id="laser"> Show the gaze as a red laser dot and the eye-to-screen distance <span class="flag">--laser</span></label>
+      <label><input type="checkbox" id="debug"> Debug overlay (FPS, camera preview, gaze dots) <span class="flag">--debug</span></label>
+    </fieldset>
+
+    <div class="cmd">
+      <span>Same settings in the desktop game:</span>
+      <code id="cmdline"></code>
+    </div>
+
+    <div class="buttons">
+      <button type="button" id="save-log" class="secondary">Save log</button>
+      <button type="button" id="reset" class="secondary">Reset</button>
+      <button type="submit" id="close-options" class="primary">Done</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

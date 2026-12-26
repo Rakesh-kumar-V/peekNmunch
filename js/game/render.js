@@ -10,7 +10,7 @@ export const LETTER_COLORS = [
   [25, 196, 160], [25, 130, 196], [106, 76, 147], [240, 98, 186],
 ];
 
-export const GLYPH_FONT = "PopCornDejaVu";
+export const GLYPH_FONT = "LookNMunchDejaVu";
 
 export function depthScale(y, dcfg) {
   const [a, b] = dcfg.depth_near_y_scale;

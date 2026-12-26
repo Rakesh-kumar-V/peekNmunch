@@ -12,8 +12,11 @@ import { clamp } from "../mathutil.js";
 import { log } from "../log.js";
 
 const FORMAT_VERSION = 4;
-const STORE_KEY = "popcorn.calibration";
-const STORE_LAST_KEY = "popcorn.calibration_last";
+const STORE_KEY = "looknmunch.calibration";
+const STORE_LAST_KEY = "looknmunch.calibration_last";
+// The game's old name: still read, so a saved calibration carries over.
+const LEGACY_STORE_KEY = "popcorn.calibration";
+const LEGACY_STORE_LAST_KEY = "popcorn.calibration_last";
 
 export const F_H = 0, F_V = 1, F_YAW = 2, F_PITCH = 3, F_LH = 4, F_LV = 5, F_EX = 6, F_EY = 7, F_IOD = 8, F_ASP = 9;
 const N_RAW = 10;
@@ -364,7 +367,7 @@ export class GazeMapper {
 
   load() {
     try {
-      const raw = localStorage.getItem(STORE_KEY);
+      const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem(LEGACY_STORE_KEY);
       if (!raw) return false;
       const data = JSON.parse(raw);
       if (data.version !== FORMAT_VERSION) {
@@ -396,5 +399,7 @@ export class GazeMapper {
 }
 
 export function clearSavedCalibration() {
-  try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(STORE_LAST_KEY); } catch (_) { /* */ }
+  try {
+    for (const k of [STORE_KEY, STORE_LAST_KEY, LEGACY_STORE_KEY, LEGACY_STORE_LAST_KEY]) localStorage.removeItem(k);
+  } catch (_) { /* */ }
 }

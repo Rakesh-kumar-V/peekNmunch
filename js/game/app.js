@@ -23,7 +23,7 @@ import { Camera } from "./gaze/camera.js";
 import { log } from "./log.js";
 
 const WAITING = "WAITING", CALIBRATING = "CALIBRATING", PLAYING = "PLAYING";
-const DBG_FONT = "bold 19px 'PopCornDejaVu', sans-serif";
+const DBG_FONT = "bold 19px 'LookNMunchDejaVu', sans-serif";
 
 let fontPromise = null;
 /** The letter glyphs use the same font file as the Python game (DejaVu Sans Bold), shipped with the page. */

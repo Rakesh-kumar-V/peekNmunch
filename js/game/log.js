@@ -15,7 +15,7 @@ function add(level, msg, err) {
   lines.push(line);
   if (lines.length > MAX) lines.splice(0, lines.length - MAX);
   const fn = level === "ERROR" ? console.error : level === "WARNING" ? console.warn : console.log;
-  fn.call(console, "[popcorn] " + msg, err || "");
+  fn.call(console, "[lookNmunch] " + msg, err || "");
 }
 
 export const log = {

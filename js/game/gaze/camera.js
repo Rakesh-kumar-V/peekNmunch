@@ -52,7 +52,7 @@ export class Camera {
     this.status = "loading";
     const t0 = performance.now();
     try {
-      this._worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module", name: "popcorn-tracker" });
+      this._worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module", name: "looknmunch-tracker" });
     } catch (e) {
       log.error(`could not start the tracker worker (${e}); gaze disabled (autonomous mode)`);
       this.status = "error";

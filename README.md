@@ -1,6 +1,6 @@
-# PopCorn in the browser
+# lookNmunch
 
-The PopCorn toddler game, running entirely in a web browser. Every letter or number key pops a piece of food onto
+lookNmunch is a toddler game that runs entirely in a web browser. Every letter or number key pops a piece of food onto
 the floor, with a pop, a big colourful letter or number, and a voice saying its name. A little animal (a **mouse**
 with popcorn, a **pigeon** with bread crumbs, or a baby **elephant** in a banana plantation) walks to where the
 child is looking, using the webcam, and eats the food.

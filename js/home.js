@@ -19,7 +19,8 @@ import { Elephant } from "./game/animals/elephant.js";
 
 document.documentElement.classList.add("js-ok");
 
-const STORE = "popcorn.options";
+const STORE = "looknmunch.options";
+const LEGACY_STORE = "popcorn.options"; // the game's old name: still read, so saved options carry over
 const CALIB_WORD = makeConfig().input.calib_word;
 const DEFAULTS = {
   animal: "mouse", gaze: "camera", cameraId: "", calibPoints: 5, skipCalibration: false, screenW: "", screenH: "",
@@ -35,7 +36,7 @@ let audioCtx = null;
 
 function loadState() {
   let s = {};
-  try { s = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch (_) { s = {}; }
+  try { s = JSON.parse(localStorage.getItem(STORE) || localStorage.getItem(LEGACY_STORE) || "{}") || {}; } catch (_) { s = {}; }
   return { ...DEFAULTS, ...s };
 }
 
@@ -209,7 +210,7 @@ function saveLog() {
   const blob = new Blob([log.text() + "\n"], { type: "text/plain" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `popcorn-log-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.txt`;
+  a.download = `looknmunch-log-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.txt`;
   document.body.append(a);
   a.click();
   a.remove();
@@ -296,10 +297,10 @@ async function play() {
     calibPoints: Number(state.calibPoints), quitWord: q, noVoice: !state.voice, voiceURI: state.voiceURI,
     screenSizeCm: state.gaze === "camera" ? screenSize().value : null, smokeSeconds,
   };
-  log.info(`=== PopCorn starting: ${JSON.stringify({ ...opts, quitWord: q ? "(set)" : "(none: Alt+Esc)", cameraId: opts.cameraId ? "(chosen)" : "(default)" })} ===`);
+  log.info(`=== lookNmunch starting: ${JSON.stringify({ ...opts, quitWord: q ? "(set)" : "(none: Alt+Esc)", cameraId: opts.cameraId ? "(chosen)" : "(default)" })} ===`);
   try {
     app = new App(opts, $("game"), audioCtx, onExit);
-    if (opts.debug) window.__popcornApp = app; // for poking at the game from the devtools console
+    if (opts.debug) window.__lookNmunchApp = app; // for poking at the game from the devtools console
     $("loading").hidden = true;
     app.start();
   } catch (e) {
@@ -311,7 +312,7 @@ async function play() {
 
 function onExit(code, stats, err) {
   app = null;
-  delete window.__popcornApp;
+  delete window.__lookNmunchApp;
   $("stage").hidden = true;
   $("home").hidden = false;
   document.body.classList.remove("playing", "hide-cursor");
@@ -323,7 +324,7 @@ function onExit(code, stats, err) {
     smokeSeconds = 0; // runs once; the next Play is a normal game
   }
   else setStatus(code === 0 ? "" : `The game ended with code ${code}.`, code !== 0);
-  window.__popcornExit = { code, stats };
+  window.__lookNmunchExit = { code, stats };
   $("play").focus();
 }
 

@@ -1,5 +1,5 @@
 The letter and number clips in this folder were made with Flite (CMU Flite, voice cmu_us_slt),
-the same offline speech engine the desktop PopCorn game uses, and processed the same way
+the same offline speech engine the desktop game uses, and processed the same way
 (trimmed, pitched up by 1.15, normalised). Flite license:
 
 

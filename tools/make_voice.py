@@ -1,4 +1,4 @@
-"""Make assets/voice/*.wav: the 36 spoken letter/number clips, with the desktop PopCorn game's own speech
+"""Make assets/voice/*.wav: the 36 spoken letter/number clips, with the desktop game's own speech
 engine (Flite, or eSpeak NG as a fallback) and the same processing (trim, pitch, normalise, soft edges).
 
 Usage, from this folder, with the desktop game checked out next to it:

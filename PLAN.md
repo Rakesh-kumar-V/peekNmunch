@@ -1,6 +1,6 @@
-# PopCorn in the browser: implementation plan
+# lookNmunch: implementation plan
 
-Goal: the whole PopCorn game (mouse, pigeon, elephant, gaze tracking, calibration, sounds, spoken letters)
+Goal: the whole desktop game (mouse, pigeon, elephant, gaze tracking, calibration, sounds, spoken letters)
 running in a web browser from a GitHub Pages site, with **everything executed locally** in the visitor's
 browser, **no telemetry**, and **no change to how the game looks**.
 

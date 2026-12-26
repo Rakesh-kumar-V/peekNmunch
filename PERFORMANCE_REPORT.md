@@ -1,4 +1,4 @@
-# PopCorn — performance report
+# lookNmunch — performance report
 
 Date: 2026-12-12. Scope: the in-browser game (`js/game/**`). Goal: use fewer resources without changing any
 feature or behaviour.
